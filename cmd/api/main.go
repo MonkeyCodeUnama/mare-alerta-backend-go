@@ -34,6 +34,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("http server configuration failed: %v", err)
 	}
+	defer handler.Close()
 	server := &http.Server{
 		Addr:              cfg.Address,
 		Handler:           handler,

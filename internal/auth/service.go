@@ -102,10 +102,86 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (TokenRespo
 		}
 		return TokenResponse{}, err
 	}
+	if err := insertDefaultChecklist(ctx, tx, establishmentID, est.TipoNegocio); err != nil {
+		return TokenResponse{}, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return TokenResponse{}, err
 	}
 	return s.tokens(User{ID: userID, Email: email, Role: "USER", EstabelecimentoID: establishmentID})
+}
+
+type ChecklistTemplate struct {
+	Title, Description, Category, Priority string
+	Order                                  int
+}
+
+func insertDefaultChecklist(ctx context.Context, tx pgx.Tx, establishmentID int64, businessType string) error {
+	for _, item := range DefaultChecklistTemplates(businessType) {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO itens_checklist(estabelecimento_id,titulo,descricao,categoria,status,prioridade,ordem)
+			VALUES($1,$2,$3,$4,'PENDENTE',$5,$6)
+		`, establishmentID, item.Title, item.Description, item.Category, item.Priority, item.Order); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func DefaultChecklistTemplates(businessType string) []ChecklistTemplate {
+	item := func(title, description, category, priority string, order int) ChecklistTemplate {
+		return ChecklistTemplate{Title: title, Description: description, Category: category, Priority: priority, Order: order}
+	}
+	switch strings.ToUpper(strings.TrimSpace(businessType)) {
+	case "MERCADO", "VAREJO":
+		return []ChecklistTemplate{
+			item("Elevar freezers e refrigeradores", "Subir equipamentos refrigerados sobre paletes ou suportes de pelo menos 30 a 40cm do chão.", "EQUIPAMENTOS", "ALTA", 1),
+			item("Remover mercadorias das prateleiras baixas", "Subir sacarias de grãos, farináceos e caixas de papelão para níveis acima de 60cm.", "ESTOQUE", "ALTA", 2),
+			item("Desligar disjuntores de circuitos baixos", "Desenergizar tomadas e circuitos próximos ao solo no painel elétrico principal.", "SEGURANCA", "ALTA", 3),
+			item("Instalar comportas de contenção nas portas", "Fixar chapas metálicas ou barreiras com vedação de borracha nas entradas.", "INFRAESTRUTURA", "MEDIA", 4),
+			item("Realizar backup do PDV e arquivar documentos", "Salvar dados fiscais do sistema e guardar documentos fiscais em local elevado ou nuvem.", "ADMINISTRATIVO", "MEDIA", 5),
+		}
+	case "PADARIA":
+		return []ChecklistTemplate{
+			item("Elevar sacarias de farinha e insumos secos", "Armazenar farinha de trigo, sal e açúcar sobre estrados de pelo menos 50cm.", "ESTOQUE", "ALTA", 1),
+			item("Desconectar fornos e masseiras industriais", "Desligar e isolar conexões elétricas de motores de misturadores e fornos industriais.", "EQUIPAMENTOS", "ALTA", 2),
+			item("Bloquear registro central de gás GLP", "Fechar a válvula da bateria de cilindros de gás para prevenir acidentes durante enchentes.", "SEGURANCA", "ALTA", 3),
+			item("Proteger vitrines e balcões de atendimento", "Instalar barreiras de contenção nas portas frontais e elevar balcões refrigerados.", "INFRAESTRUTURA", "MEDIA", 4),
+		}
+	case "FARMACIA":
+		return []ChecklistTemplate{
+			item("Realocar medicamentos das gavetas e prateleiras baixas", "Transferir medicamentos controlados e termolábeis para prateleiras superiores.", "ESTOQUE", "ALTA", 1),
+			item("Proteger refrigerador de vacinas e termolábeis", "Assegurar nobreak elevado e vedação da porta para manter temperatura controlada.", "EQUIPAMENTOS", "ALTA", 2),
+			item("Proteger livros de registro e receitas retidas", "Guardar receituários e documentações sanitárias em caixas plásticas herméticas no alto.", "ADMINISTRATIVO", "ALTA", 3),
+			item("Desconectar computadores e nobreaks de solo", "Elevar CPUs, servidores de retaguarda e nobreaks para cima de mesas.", "TI", "MEDIA", 4),
+		}
+	case "RESTAURANTE", "LANCHONETE", "ALIMENTACAO":
+		return []ChecklistTemplate{
+			item("Trancar câmaras frias e proteger motores de solo", "Trancar portas frigoríficas e elevar motores ou condensadoras instalados no térreo.", "EQUIPAMENTOS", "ALTA", 1),
+			item("Vedar ralos de chão e caixas de gordura", "Instalar tampões herméticos nos ralos para impedir refluxo de esgoto durante a maré alta.", "INFRAESTRUTURA", "ALTA", 2),
+			item("Suspender mesas, cadeiras e estoque seco", "Empilhar cadeiras e elevar caixas de bebidas e mantimentos secos.", "ESTOQUE", "MEDIA", 3),
+			item("Fechar válvula principal de gás industrial", "Interromper o fornecimento de gás para evitar vazamentos na área de cocção.", "SEGURANCA", "ALTA", 4),
+		}
+	case "OFICINA":
+		return []ChecklistTemplate{
+			item("Elevar veículos e peças nos elevadores", "Subir elevadores automotivos com veículos e motores em manutenção acima de 1 metro.", "EQUIPAMENTOS", "ALTA", 1),
+			item("Lacrar e elevar tambores de óleo e solventes", "Fechar recipientes de fluidos, graxas e solventes para evitar contaminação da água.", "MEIO_AMBIENTE", "ALTA", 2),
+			item("Recolher ferramentas pneumáticas e elétricas", "Armazenar ferramentas elétricas e equipamentos de diagnóstico em prateleiras superiores.", "ESTOQUE", "MEDIA", 3),
+		}
+	case "SALAO_BELEZA", "BELEZA":
+		return []ChecklistTemplate{
+			item("Desconectar secadores, pranchas e autoclaves", "Remover plugues de tomadas baixas e apoiar aparelhos elétricos em bancadas superiores.", "EQUIPAMENTOS", "ALTA", 1),
+			item("Elevar cosméticos e produtos químicos", "Guardar tinturas, pós descolorantes e químicos em armários aéreos.", "ESTOQUE", "MEDIA", 2),
+			item("Proteger bases de cadeiras hidráulicas e lavatórios", "Colocar capas protetoras plásticas e vedar ralos dos lavatórios.", "INFRAESTRUTURA", "MEDIA", 3),
+		}
+	default:
+		return []ChecklistTemplate{
+			item("Instalar barreiras de contenção nas entradas", "Posicionar comportas ou sacos de contenção para retardar invasão da maré.", "INFRAESTRUTURA", "ALTA", 1),
+			item("Elevar equipamentos eletrônicos e computadores", "Retirar nobreaks, cabos e fiações de áreas suscetíveis ao alagamento.", "TI", "ALTA", 2),
+			item("Desligar disjuntor de energia geral", "Cortar fornecimento elétrico de pavimentos inundáveis antes do horário de pico da maré.", "SEGURANCA", "ALTA", 3),
+			item("Acondicionar documentos e valores em local estanque", "Guardar contratos, notas fiscais e valores em recipientes impermeáveis em nível elevado.", "ADMINISTRATIVO", "MEDIA", 4),
+		}
+	}
 }
 
 func (s *Service) EmailAvailable(ctx context.Context, email string) (bool, error) {

@@ -1,12 +1,15 @@
 package httpserver
 
 import (
+	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/MonkeyCodeUnama/mare-alerta-backend-go/internal/auth"
+	"github.com/jackc/pgx/v5"
 )
 
 type checklistItem struct {
@@ -132,7 +135,11 @@ func (s *Server) getChecklistByID(w http.ResponseWriter, r *http.Request, rawID 
 	err = s.db.QueryRow(r.Context(), `SELECT id,estabelecimento_id,titulo,descricao,categoria,status,prioridade,ordem,created_at,updated_at FROM itens_checklist WHERE id=$1`, id).Scan(
 		&item.ID, &item.EstabelecimentoID, &item.Titulo, &item.Descricao, &item.Categoria, &item.Status, &item.Prioridade, &item.Ordem, &item.CreatedAt, &item.UpdatedAt)
 	if err != nil {
-		writeError(w, r, http.StatusNotFound, "Item de checklist não encontrado")
+		if errors.Is(err, pgx.ErrNoRows) {
+			writeError(w, r, http.StatusBadRequest, "Item de checklist não encontrado")
+		} else {
+			writeError(w, r, http.StatusInternalServerError, "Não foi possível consultar o item de checklist.")
+		}
 		return checklistItem{}, false
 	}
 	return item, true
@@ -220,7 +227,7 @@ func (s *Server) deleteChecklist(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if tag.RowsAffected() == 0 {
-		writeError(w, r, http.StatusNotFound, "Item de checklist não encontrado")
+		writeError(w, r, http.StatusBadRequest, "Item de checklist não encontrado")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -229,18 +236,59 @@ func (s *Server) deleteChecklist(w http.ResponseWriter, r *http.Request) {
 func (s *Server) generateChecklist(w http.ResponseWriter, r *http.Request) {
 	user, _ := r.Context().Value(userContextKey{}).(auth.User)
 	id := queryInt64(r, "estabelecimentoId", user.EstabelecimentoID)
-	_, err := s.db.Exec(r.Context(), `
-		INSERT INTO itens_checklist(estabelecimento_id,titulo,descricao,categoria,status,prioridade,ordem)
-		SELECT $1, v.titulo, v.descricao, v.categoria, 'PENDENTE', v.prioridade, v.ordem
-		FROM (VALUES
-			('Instalar barreiras de contenção nas entradas','Posicionar comportas ou sacos de contenção para retardar invasão da maré.','INFRAESTRUTURA','ALTA',1),
-			('Elevar equipamentos eletrônicos e computadores','Retirar nobreaks, cabos e fiações de áreas suscetíveis ao alagamento.','TI','ALTA',2),
-			('Desligar disjuntor de energia geral','Cortar fornecimento elétrico de pavimentos inundáveis antes do horário de pico da maré.','SEGURANCA','ALTA',3),
-			('Acondicionar documentos e valores em local estanque','Guardar contratos, notas fiscais e valores em recipientes impermeáveis em nível elevado.','ADMINISTRATIVO','MEDIA',4)
-		) AS v(titulo,descricao,categoria,prioridade,ordem)
-		WHERE NOT EXISTS (SELECT 1 FROM itens_checklist c WHERE c.estabelecimento_id=$1 AND c.titulo=v.titulo)
-	`, id)
+	tx, err := s.db.Begin(r.Context())
 	if err != nil {
+		writeError(w, r, http.StatusInternalServerError, "Não foi possível gerar o checklist.")
+		return
+	}
+	defer tx.Rollback(r.Context())
+	var businessType string
+	if err := tx.QueryRow(r.Context(), `SELECT tipo_negocio FROM estabelecimento WHERE id=$1`, id).Scan(&businessType); err != nil {
+		log.Printf("checklist template lookup failed: %v", err)
+		writeError(w, r, http.StatusBadRequest, "Estabelecimento não encontrado.")
+		return
+	}
+	templates := auth.DefaultChecklistTemplates(businessType)
+	currentTitles := make(map[string]struct{}, len(templates))
+	for _, item := range templates {
+		currentTitles[item.Title] = struct{}{}
+	}
+	allTypes := []string{"MERCADO", "PADARIA", "FARMACIA", "RESTAURANTE", "LANCHONETE", "ALIMENTACAO", "OFICINA", "SALAO_BELEZA", "BELEZA", "OUTROS"}
+	otherTitles := make(map[string]struct{})
+	for _, businessType := range allTypes {
+		for _, item := range auth.DefaultChecklistTemplates(businessType) {
+			if _, current := currentTitles[item.Title]; !current {
+				otherTitles[item.Title] = struct{}{}
+			}
+		}
+	}
+	for title := range otherTitles {
+		if _, err := tx.Exec(r.Context(), `DELETE FROM itens_checklist WHERE estabelecimento_id=$1 AND titulo=$2`, id, title); err != nil {
+			log.Printf("checklist template cleanup failed: %v", err)
+			writeError(w, r, http.StatusInternalServerError, "Não foi possível gerar o checklist.")
+			return
+		}
+	}
+	for _, item := range templates {
+		var exists bool
+		if err := tx.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM itens_checklist WHERE estabelecimento_id=$1 AND titulo=$2)`, id, item.Title).Scan(&exists); err != nil {
+			log.Printf("checklist template lookup failed: %v", err)
+			writeError(w, r, http.StatusInternalServerError, "Não foi possível gerar o checklist.")
+			return
+		}
+		if !exists {
+			if _, err := tx.Exec(r.Context(), `
+				INSERT INTO itens_checklist(estabelecimento_id,titulo,descricao,categoria,status,prioridade,ordem)
+				VALUES($1,$2,$3,$4,'PENDENTE',$5,$6)
+			`, id, item.Title, item.Description, item.Category, item.Priority, item.Order); err != nil {
+				log.Printf("checklist template insert failed: %v", err)
+				writeError(w, r, http.StatusInternalServerError, "Não foi possível gerar o checklist.")
+				return
+			}
+		}
+	}
+	if err := tx.Commit(r.Context()); err != nil {
+		log.Printf("checklist template commit failed: %v", err)
 		writeError(w, r, http.StatusInternalServerError, "Não foi possível gerar o checklist.")
 		return
 	}

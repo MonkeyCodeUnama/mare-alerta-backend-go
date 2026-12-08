@@ -5,22 +5,45 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/MonkeyCodeUnama/mare-alerta-backend-go/internal/auth"
 	"github.com/MonkeyCodeUnama/mare-alerta-backend-go/internal/platform/config"
+	"github.com/MonkeyCodeUnama/mare-alerta-backend-go/internal/whatsapp"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Server struct {
-	db   *pgxpool.Pool
-	auth *auth.Service
-	cfg  config.Config
+	db       *pgxpool.Pool
+	auth     *auth.Service
+	cfg      config.Config
+	limitMu  sync.Mutex
+	limits   map[string]rateBucket
+	whatsApp *whatsapp.Client
 }
 
-func New(db *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
+type rateBucket struct {
+	tokens  float64
+	updated time.Time
+}
+
+type Handler struct {
+	http.Handler
+	whatsApp *whatsapp.Client
+}
+
+func (h *Handler) Close() {
+	if h.whatsApp != nil {
+		h.whatsApp.Close()
+	}
+}
+
+func New(db *pgxpool.Pool, cfg config.Config) (*Handler, error) {
 	authService, err := auth.NewService(db, cfg.JWTKey, cfg.JWTExpiryMS, cfg.RefreshMS)
 	if err != nil {
 		return nil, err
@@ -28,11 +51,19 @@ func New(db *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 	if err := authService.BootstrapAdmin(context.Background(), cfg.AdminEmail, cfg.AdminPass); err != nil {
 		return nil, err
 	}
-	s := &Server{db: db, auth: authService, cfg: cfg}
+	var waClient *whatsapp.Client
+	if db != nil {
+		waClient, err = whatsapp.New(context.Background(), db, cfg.DatabaseURL)
+		if err != nil {
+			return nil, err
+		}
+	}
+	s := &Server{db: db, auth: authService, cfg: cfg, limits: make(map[string]rateBucket), whatsApp: waClient}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", s.home)
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /health/ready", s.ready)
+	mux.HandleFunc("GET /v3/api-docs", s.openapiJSON)
 	mux.HandleFunc("GET /openapi.yaml", s.openapi)
 	mux.HandleFunc("GET /swagger-ui", s.swaggerUI)
 	mux.HandleFunc("GET /swagger-ui/", s.swaggerUI)
@@ -67,7 +98,36 @@ func New(db *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 		mux.HandleFunc("GET "+prefix+"/{id}", s.getEstablishment)
 		mux.HandleFunc("PUT "+prefix+"/{id}", s.updateEstablishment)
 	}
-	return s.middleware(mux), nil
+	mux.HandleFunc("GET /telemetria/dashboard", s.telemetryDashboard)
+	mux.HandleFunc("GET /telemetria/grafico", s.telemetryChart)
+	mux.HandleFunc("POST /telemetria/sincronizar", s.syncTelemetry)
+	mux.HandleFunc("GET /telemetria/historico", s.telemetryHistory)
+	mux.HandleFunc("GET /painel/resumo", s.panelSummary)
+	mux.HandleFunc("GET /risco/atual", s.riskCurrent)
+	mux.HandleFunc("GET /risco/bairros", s.riskNeighborhoods)
+	mux.HandleFunc("GET /alertas", s.listAlerts)
+	mux.HandleFunc("POST /alertas", s.createAlert)
+	mux.HandleFunc("POST /alertas/bairro", s.createNeighborhoodAlerts)
+	mux.HandleFunc("GET /alertas/{id}", s.getAlert)
+	mux.HandleFunc("GET /alertas/{id}/envios-whatsapp", s.alertWhatsAppSends)
+	mux.HandleFunc("POST /ocorrencias", s.createOccurrence)
+	mux.HandleFunc("GET /ocorrencias", s.listOccurrences)
+	mux.HandleFunc("GET /ocorrencias/protocolo/{protocolo}", s.getOccurrenceByProtocol)
+	mux.HandleFunc("GET /ocorrencias/{id}", s.getOccurrence)
+	mux.HandleFunc("POST /ocorrencias/{ocorrenciaId}/fotos", s.uploadOccurrencePhoto)
+	mux.HandleFunc("GET /ocorrencias/{ocorrenciaId}/fotos/{fotoId}", s.getOccurrencePhoto)
+	mux.HandleFunc("GET /uploads/{path...}", s.serveUpload)
+	mux.HandleFunc("GET /admin/whatsapp/status", s.whatsappStatus)
+	mux.HandleFunc("GET /admin/whatsapp/configuracao", s.whatsappStatus)
+	mux.HandleFunc("GET /admin/whatsapp/qr", s.whatsappQR)
+	mux.HandleFunc("GET /admin/whatsapp/history", s.whatsappHistory)
+	mux.HandleFunc("GET /admin/whatsapp/envios", s.whatsappHistory)
+	mux.HandleFunc("POST /admin/whatsapp/connect", s.whatsappConnect)
+	mux.HandleFunc("POST /admin/whatsapp/reconnect", s.whatsappReconnect)
+	mux.HandleFunc("POST /admin/whatsapp/disconnect", s.whatsappDisconnect)
+	mux.HandleFunc("POST /admin/whatsapp/test", s.whatsappTest)
+	mux.HandleFunc("PATCH /admin/whatsapp/settings", s.whatsappSettings)
+	return &Handler{Handler: s.middleware(mux), whatsApp: waClient}, nil
 }
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
@@ -94,12 +154,12 @@ func (s *Server) ready(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) openapi(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
-	_, _ = w.Write([]byte(openAPISpec))
+	_, _ = w.Write(completeOpenAPIYAML())
 }
 
 func (s *Server) swaggerUI(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, _ = w.Write([]byte(`<!doctype html><html><head><title>Maré Alerta API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:"/openapi.yaml",dom_id:"#swagger-ui"})</script></body></html>`))
+	_, _ = w.Write([]byte(`<!doctype html><html><head><title>Maré Alerta API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:"/v3/api-docs",dom_id:"#swagger-ui"})</script></body></html>`))
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -192,6 +252,11 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		if !s.allowRequest(r) {
+			w.Header().Set("Retry-After", strconv.Itoa(s.cfg.RateSeconds))
+			writeError(w, r, http.StatusTooManyRequests, "Limite de requisições excedido. Tente novamente em instantes.")
+			return
+		}
 		if requiresAdmin(r) || requiresAuth(r) {
 			token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 			if token == "" || token == r.Header.Get("Authorization") {
@@ -204,13 +269,66 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 				return
 			}
 			if requiresAdmin(r) && user.Role != "ADMIN" {
-				writeError(w, r, http.StatusForbidden, "Forbidden")
+				writeError(w, r, http.StatusUnauthorized, "Unauthorized")
 				return
 			}
 			r = r.WithContext(context.WithValue(r.Context(), userContextKey{}, user))
+		} else if strings.HasPrefix(r.URL.Path, "/alertas") && strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+			token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+			if user, err := s.auth.UserFromToken(r.Context(), token); err == nil {
+				r = r.WithContext(context.WithValue(r.Context(), userContextKey{}, user))
+			}
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) allowRequest(r *http.Request) bool {
+	path := r.URL.Path
+	if strings.HasPrefix(path, "/swagger-ui") || path == "/openapi.yaml" || strings.HasPrefix(path, "/uploads/") {
+		return true
+	}
+	client := r.Header.Get("X-Forwarded-For")
+	if client != "" {
+		client = strings.TrimSpace(strings.Split(client, ",")[0])
+	} else {
+		client = r.RemoteAddr
+	}
+	authWrite := r.Method == http.MethodPost && (path == "/auth/login" || path == "/auth/registro")
+	capacity, refill, seconds := float64(s.cfg.RateCapacity), float64(s.cfg.RateRefill), float64(s.cfg.RateSeconds)
+	if authWrite {
+		capacity, refill, seconds = 25, 25, 60
+	}
+	if capacity <= 0 || refill <= 0 || seconds <= 0 {
+		return true
+	}
+	key := client
+	if authWrite {
+		key = "auth:" + client
+	}
+	now := time.Now()
+	s.limitMu.Lock()
+	defer s.limitMu.Unlock()
+	bucket, ok := s.limits[key]
+	if !ok {
+		bucket = rateBucket{tokens: capacity, updated: now}
+	}
+	bucket.tokens = math.Min(capacity, bucket.tokens+now.Sub(bucket.updated).Seconds()*refill/seconds)
+	bucket.updated = now
+	if bucket.tokens < 1 {
+		s.limits[key] = bucket
+		return false
+	}
+	bucket.tokens--
+	s.limits[key] = bucket
+	if len(s.limits) > 10000 {
+		for k, v := range s.limits {
+			if now.Sub(v.updated) > 10*time.Minute {
+				delete(s.limits, k)
+			}
+		}
+	}
+	return true
 }
 
 func requiresAdmin(r *http.Request) bool {
@@ -220,7 +338,7 @@ func requiresAdmin(r *http.Request) bool {
 
 func requiresAuth(r *http.Request) bool {
 	path := r.URL.Path
-	if path == "/" || strings.HasPrefix(path, "/health") || path == "/openapi.yaml" ||
+	if path == "/" || strings.HasPrefix(path, "/health") || path == "/openapi.yaml" || path == "/v3/api-docs" ||
 		strings.HasPrefix(path, "/swagger-ui") || strings.HasPrefix(path, "/auth/") ||
 		strings.HasPrefix(path, "/telemetria/") || strings.HasPrefix(path, "/risco/") ||
 		strings.HasPrefix(path, "/uploads/") {
@@ -273,24 +391,38 @@ const openAPISpec = `openapi: 3.0.3
 info:
   title: Maré Alerta API (Go)
   version: 0.1.0
-  description: Base inicial; endpoints de domínio serão adicionados por fases após auditoria do contrato Java.
+  description: Endpoints atualmente portados para Go. Os módulos ainda não migrados não aparecem como disponíveis.
 servers:
   - url: /
+tags:
+  - name: Infraestrutura
+    description: Estado do serviço e documentação.
+  - name: Autenticação
+    description: Login, cadastro e ciclo de vida de tokens.
+  - name: Estabelecimento
+    description: Perfil do estabelecimento autenticado.
+  - name: Checklist
+    description: Itens de preparação e mitigação.
+  - name: ItemCritico
+    description: Itens críticos do estabelecimento.
 paths:
   /:
     get:
+      tags: [Infraestrutura]
       summary: Status do serviço (compatível com endpoint raiz atual)
       responses:
         "200":
           description: Serviço online
   /health:
     get:
+      tags: [Infraestrutura]
       summary: Liveness
       responses:
         "200":
           description: Processo ativo
   /health/ready:
     get:
+      tags: [Infraestrutura]
       summary: Readiness incluindo PostgreSQL
       responses:
         "200":
@@ -299,6 +431,7 @@ paths:
           description: Banco indisponível
   /auth/login:
     post:
+      tags: [Autenticação]
       summary: Autenticar usuário
       requestBody:
         required: true
@@ -315,18 +448,21 @@ paths:
         "401": { description: Credenciais inválidas }
   /auth/registro:
     post:
+      tags: [Autenticação]
       summary: Cadastrar usuário e estabelecimento
       responses:
         "201": { description: Cadastro criado }
         "409": { description: E-mail ou documento já cadastrado }
   /auth/refresh:
     post:
+      tags: [Autenticação]
       summary: Renovar par de tokens
       responses:
         "200": { description: Tokens renovados }
         "401": { description: Refresh token inválido }
   /auth/verificar-email:
     get:
+      tags: [Autenticação]
       summary: Verificar disponibilidade do e-mail
       parameters:
         - in: query
@@ -336,8 +472,184 @@ paths:
         "200": { description: Disponibilidade }
   /auth/me:
     get:
+      tags: [Autenticação]
       summary: Estabelecimento do usuário autenticado
       responses:
         "200": { description: Estabelecimento }
         "401": { description: Não autenticado }
+  /estabelecimento/me:
+    get:
+      tags: [Estabelecimento]
+      summary: Buscar perfil do estabelecimento autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Dados do estabelecimento }
+        "401": { description: Não autenticado }
+  /estabelecimento/{id}:
+    get:
+      tags: [Estabelecimento]
+      summary: Buscar estabelecimento por ID
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Estabelecimento }
+        "403": { description: Sem permissão }
+    put:
+      tags: [Estabelecimento]
+      summary: Atualizar estabelecimento
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: Estabelecimento atualizado }
+  /checklists:
+    get:
+      tags: [Checklist]
+      summary: Listar itens do checklist
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Lista de itens }
+    post:
+      tags: [Checklist]
+      summary: Criar item de checklist
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Item criado }
+  /checklists/resumo:
+    get:
+      tags: [Checklist]
+      summary: Resumo de progresso do checklist
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Resumo }
+  /checklists/{id}:
+    get:
+      tags: [Checklist]
+      summary: Consultar item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Item do checklist }
+    put:
+      tags: [Checklist]
+      summary: Atualizar item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Item atualizado }
+    delete:
+      tags: [Checklist]
+      summary: Excluir item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204": { description: Item excluído }
+  /checklists/{id}/toggle:
+    patch:
+      tags: [Checklist]
+      summary: Alternar status do item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Status atualizado }
+  /checklists/{id}/concluir:
+    patch:
+      tags: [Checklist]
+      summary: Marcar item como concluído
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Item concluído }
+  /checklists/gerar-padrao:
+    post:
+      tags: [Checklist]
+      summary: Gerar itens padrão
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Itens gerados }
+  /itemcritico:
+    get:
+      tags: [ItemCritico]
+      summary: Listar itens críticos
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Lista de itens críticos }
+    post:
+      tags: [ItemCritico]
+      summary: Criar item crítico
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Item criado }
+  /itemcritico/{id}:
+    get:
+      tags: [ItemCritico]
+      summary: Consultar item crítico
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Item crítico }
+    put:
+      tags: [ItemCritico]
+      summary: Atualizar item crítico
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200": { description: Item atualizado }
+    delete:
+      tags: [ItemCritico]
+      summary: Excluir item crítico
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204": { description: Item excluído }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 `

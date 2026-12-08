@@ -11,7 +11,7 @@ Este documento registra o que foi confirmado no código Java e o que ainda preci
 - Erros possuem `timestamp`, `status`, `error`, `message`, `path`. Erros de autenticação na cadeia de segurança respondem 401.
 - Upload de fotos em `POST /ocorrencias/{ocorrenciaId}/fotos`, arquivos servidos sob `/uploads/**`.
 - PostgreSQL 16, migrations Flyway V1–V26; schemas `public` (aplicação) e `evolution` (Evolution).
-- Integrações de saída encontradas: Open-Meteo, serviço de previsão de chuva/IA e Evolution API. O WhatsApp atual é REST para uma instância; `whatsmeow` não está implementado.
+- Integrações encontradas no Java: Open-Meteo, serviço de previsão de chuva/IA e Evolution API. O Go agora usa `whatsmeow` com armazenamento isolado no schema PostgreSQL `whatsmeow`; isso não foi validado com pareamento real.
 
 ## Mapa inicial de rotas
 
@@ -31,15 +31,23 @@ Este mapa é extraído dos controllers e filtros atuais; deve ser ampliado com D
 
 ## Estado da implementação Go
 
-- Implementados: health, autenticação (login/registro/refresh/verificação de e-mail/me), bootstrap ADMIN via `ADMIN_EMAIL`/`ADMIN_PASSWORD`, perfil de estabelecimento (consulta/atualização), checklist (CRUD/status/resumo/geração básica) e itens críticos (CRUD).
+- Handlers presentes: health, autenticação, estabelecimento, checklist, itens críticos, telemetria, risco, painel, alertas, ocorrências/upload e WhatsApp admin.
 - Autorização JWT valida o usuário contra PostgreSQL e separa `ACCESS`/`REFRESH`; BCrypt é usado para compatibilidade com hashes Java.
-- Ainda pendentes: equivalência completa de validações e DTOs, templates completos de checklist por tipo de negócio, rate limit, telemetria, risco/IA, alertas/WhatsApp, ocorrências e upload.
-- O OpenAPI precisa ser expandido por rota e DTO. Os handlers Go ainda precisam de testes de contrato automatizados contra fixtures/saídas Java.
+- Rate limit em memória está implementado; não equivale a um limitador distribuído em múltiplas réplicas.
+- Presença de handlers não significa equivalência confirmada. Cadastro Go cria os templates de checklist por segmento na mesma transação, e `/ocorrencias` aplica data/hora/status padrão quando omitidos; ambos passaram por validação local pontual. Risco/IA também foi comparado em uma execução. IDs inexistentes de checklist e negação de acesso ADMIN foram alinhados aos status Java observados. O dashboard agora expõe os aliases Java; as rotas OpenAPI `/v3/api-docs` e `/openapi.yaml` listam os 53 caminhos do contrato Java, embora os esquemas DTO e respostas específicas do inventário Go ainda sejam genéricos. Ainda é necessário ampliar os testes de contrato para DTOs, validações, semântica/status HTTP e permissões contra Java.
+- `whatsmeow`, uploads locais e envio de alertas precisam de teste de integração. O pareamento requer dispositivo WhatsApp. O OpenAPI ainda não documenta todos os endpoints/DTOs implementados.
+- Não há testes de contrato automatizados contra fixtures/saídas Java; os testes Go atuais são insuficientes para aceite de migração.
+
+## Frontend e rollout
+
+- O frontend estático incorpora `PUBLIC_API_BASE_URL` durante o build. `http://localhost:8080` é válido apenas para um navegador na mesma máquina da API.
+- O domínio público atualmente usado (`ma-api.andr3dav1d.dev`) está associado ao app Java no Coolify. Não foi identificado app Go/domínio público; portanto, não trocar o frontend de produção para Go até provisionar uma URL pública própria, TLS e CORS, testar os fluxos principais e definir rollback para a API Java.
+- O gráfico Go usa a janela de 24 horas na hora local de Belém, como Java, e serializa `dataHora` sem sufixo de fuso. No ambiente comparado, ambos retornaram 13 previsões; as leituras observadas diferem (Java 3, Go 2) porque os bancos/sincronizações são independentes.
 
 ## Linha de base e aceite
 
-Não foi possível estabelecer métricas de memória, CPU, latência ou taxa de erro nesta auditoria estática. Antes da comparação, registrar imagem/configuração Java, limites do container, estado em repouso e carga representativa. Repetir no Go com mesma máquina, banco e carga. Critérios quantitativos devem ser aprovados pelo responsável antes da troca de tráfego.
+Não foi possível estabelecer métricas de memória, CPU, latência ou taxa de erro. A readiness e a compilação local não comprovam equivalência funcional. Antes da comparação, registrar imagem/configuração Java, limites do container, estado em repouso e carga representativa. Repetir no Go com mesma máquina, banco e carga. Critérios quantitativos devem ser aprovados pelo responsável antes da troca de tráfego.
 
 ## Migrations e dados
 
-As 26 migrations foram copiadas sem edição para `db/migrations/` com sufixo `.up.sql`. Nenhuma migration foi executada. Não há confirmação do histórico Flyway nem acesso a uma cópia do banco para testar a baseline. Banco existente é bloqueio explícito para rollout até haver comparação de schema/checksum e plano de recuperação.
+As 26 migrations foram copiadas sem edição para `db/migrations/` com sufixo `.up.sql`; os arquivos foram comparados byte a byte com V1–V26. O Compose aplicou com sucesso o histórico completo no banco local isolado. Não há confirmação do histórico Flyway nem acesso a uma cópia do banco existente para testar a baseline. Banco existente é bloqueio explícito para rollout até haver comparação de schema/checksum e plano de recuperação.

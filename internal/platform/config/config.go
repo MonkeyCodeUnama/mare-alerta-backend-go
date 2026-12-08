@@ -6,14 +6,21 @@ import (
 )
 
 type Config struct {
-	Address     string
-	DatabaseURL string
-	JWTKey      string
-	JWTExpiryMS int64
-	RefreshMS   int64
-	CORSOrigins string
-	AdminEmail  string
-	AdminPass   string
+	Address           string
+	DatabaseURL       string
+	JWTKey            string
+	JWTExpiryMS       int64
+	RefreshMS         int64
+	CORSOrigins       string
+	AdminEmail        string
+	AdminPass         string
+	EvolutionInstance string
+	MLURL             string
+	MLAPIKey          string
+	UploadsDir        string
+	RateCapacity      int
+	RateRefill        int
+	RateSeconds       int
 }
 
 func Load() (Config, error) {
@@ -31,11 +38,18 @@ func Load() (Config, error) {
 	}
 	return Config{
 		Address: address, DatabaseURL: databaseURL, JWTKey: jwtKey,
-		JWTExpiryMS: envInt64("JWT_EXPIRATION", 9_000_000),
-		RefreshMS:   envInt64("JWT_REFRESH_EXPIRATION", 604_800_000),
-		CORSOrigins: envString("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:4321,http://localhost:5173,http://127.0.0.1:4321,http://127.0.0.1:5173"),
-		AdminEmail:  os.Getenv("ADMIN_EMAIL"),
-		AdminPass:   os.Getenv("ADMIN_PASSWORD"),
+		JWTExpiryMS:       envInt64("JWT_EXPIRATION", 9_000_000),
+		RefreshMS:         envInt64("JWT_REFRESH_EXPIRATION", 604_800_000),
+		CORSOrigins:       envString("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:4321,http://localhost:5173,http://127.0.0.1:4321,http://127.0.0.1:5173"),
+		AdminEmail:        os.Getenv("ADMIN_EMAIL"),
+		AdminPass:         os.Getenv("ADMIN_PASSWORD"),
+		EvolutionInstance: envString("WHATSAPP_INSTANCIA", "marealerta_belem"),
+		MLURL:             envString("IA_CHUVA_URL", "http://localhost:8000/v1/predict"),
+		MLAPIKey:          os.Getenv("IA_CHUVA_API_KEY"),
+		UploadsDir:        envString("UPLOADS_DIR", "/app/uploads/ocorrencias"),
+		RateCapacity:      int(envInt64("RATE_LIMIT_CAPACITY", 180)),
+		RateRefill:        int(envInt64("RATE_LIMIT_REFILL_TOKENS", 180)),
+		RateSeconds:       int(envInt64("RATE_LIMIT_REFILL_DURATION_SECONDS", 60)),
 	}, nil
 }
 
