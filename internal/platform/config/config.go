@@ -1,0 +1,65 @@
+package config
+
+import (
+	"errors"
+	"os"
+)
+
+type Config struct {
+	Address     string
+	DatabaseURL string
+	JWTKey      string
+	JWTExpiryMS int64
+	RefreshMS   int64
+	CORSOrigins string
+	AdminEmail  string
+	AdminPass   string
+}
+
+func Load() (Config, error) {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	address := os.Getenv("HTTP_ADDR")
+	if address == "" {
+		address = ":8080"
+	}
+	jwtKey := os.Getenv("JWT_KEY")
+	if jwtKey == "" {
+		jwtKey = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE="
+	}
+	return Config{
+		Address: address, DatabaseURL: databaseURL, JWTKey: jwtKey,
+		JWTExpiryMS: envInt64("JWT_EXPIRATION", 9_000_000),
+		RefreshMS:   envInt64("JWT_REFRESH_EXPIRATION", 604_800_000),
+		CORSOrigins: envString("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:4321,http://localhost:5173,http://127.0.0.1:4321,http://127.0.0.1:5173"),
+		AdminEmail:  os.Getenv("ADMIN_EMAIL"),
+		AdminPass:   os.Getenv("ADMIN_PASSWORD"),
+	}, nil
+}
+
+func envString(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
+}
+
+func envInt64(key string, fallback int64) int64 {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	var parsed int64
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return fallback
+		}
+		parsed = parsed*10 + int64(r-'0')
+	}
+	if parsed <= 0 {
+		return fallback
+	}
+	return parsed
+}

@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: marealerta_go
+      POSTGRES_USER: marealerta
+      POSTGRES_PASSWORD: marealerta_local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marealerta -d marealerta_go"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_go_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      HTTP_ADDR: :8080
+      DATABASE_URL: postgres://marealerta:marealerta_local@postgres:5432/marealerta_go?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+
+  migrate:
+    image: migrate/migrate:v4.18.1
+    command:
+      - "-path"
+      - "/migrations"
+      - "-database"
+      - "postgres://marealerta:marealerta_local@postgres:5432/marealerta_go?sslmode=disable"
+      - "up"
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_go_data:
