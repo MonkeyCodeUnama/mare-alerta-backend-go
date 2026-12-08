@@ -1,27 +1,18 @@
-# Maré Alerta Backend Go
+# Maré Alerta API em Go
 
-Implementação independente em Go. Esta pasta **não foi inicializada como repositório Git** e não possui remoto configurado. O backend Java permanece intacto.
+API escrita em Go, com banco PostgreSQL próprio.
 
-## Estado da migração
+## Estado atual
 
-Migração em andamento: `net/http`, `pgx`, autenticação JWT, cadastro, perfil de estabelecimento, checklist e itens críticos. Ainda não é substituto funcional da API Java; telemetria, risco, alertas, ocorrências, WhatsApp, uploads, rate limit e equivalência integral do contrato permanecem pendentes.
+O backend tem handlers para autenticação, estabelecimentos, checklist, itens críticos, telemetria, risco, painel, alertas, ocorrências, uploads e administração do WhatsApp. O OpenAPI documenta os 53 caminhos, incluindo operações, respostas e modelos. Atualize `internal/platform/httpserver/openapi.json` quando o contrato da API mudar.
 
-| Marco | Estado |
-|---|---|
-| Base Go + PostgreSQL/health | Implementado |
-| Estrutura de sqlc e query inicial | Configurada |
-| Histórico Flyway V1–V26 | Compose aplica em banco local descartável; existente pendente |
-| Estratégia de transição em banco existente | Pendente de auditoria/cópia do banco |
-| Auth JWT + bootstrap ADMIN | Implementado; falta teste comparativo com tokens Java |
-| Estabelecimento, checklist, itens críticos | Implementação inicial; falta suíte de contrato e revisão de regras |
-| Alertas, telemetria, risco, ocorrências, uploads | Pendente |
-| WhatsApp com whatsmeow e schema dedicado | Pendente |
-| Rate limit e segurança operacional | Pendente |
-| whatsmeow, uploads e comparação de recursos | Pendente |
+Os testes cobrem o código Go. As leituras de telemetria dependem dos dados existentes no banco. Uploads e WhatsApp ainda precisam de testes de integração; o pareamento real do WhatsApp não foi validado.
+
+O rate limit é mantido em memória e não coordena várias réplicas. Consulte `docs/MIGRATION_STATUS.md` para os resultados e pendências da comparação.
 
 ## Executar localmente
 
-Requer Go 1.23+ e PostgreSQL já disponível:
+Requer Go 1.26 e PostgreSQL disponível. Configure `DATABASE_URL` e `JWT_KEY` no ambiente. Gere a chave JWT com `openssl rand -base64 32`.
 
 ```sh
 cp .env.example .env
@@ -29,7 +20,11 @@ export DATABASE_URL='postgres://postgres:password@localhost:5432/marealerta_dev?
 go run ./cmd/api
 ```
 
-Endpoints de base: `/`, `/health`, `/health/ready`, `/openapi.yaml` e `/swagger-ui/`. O processo falha no startup se não conseguir conectar ao PostgreSQL.
+O binário não carrega `.env` automaticamente. Exporte as variáveis necessárias antes de executar. A API encerra a inicialização se `DATABASE_URL` ou `JWT_KEY` estiverem vazias, ou se não conseguir conectar ao banco.
+
+Endpoints disponíveis: `/`, `/health`, `/health/ready`, `/openapi.yaml`, `/v3/api-docs` e `/swagger-ui/`. O Swagger UI carrega os arquivos do CDN do Swagger UI.
+
+Para rodar os testes:
 
 ```sh
 go test ./...
@@ -37,29 +32,31 @@ go test ./...
 
 ## Executar com Docker Compose
 
-Na pasta `mare-alerta-backend-go`:
+Na pasta `mare-alerta-backend-go`, crie o arquivo `.env` e gere uma chave JWT:
 
 ```sh
+cp .env.example .env
+openssl rand -base64 32
+# Copie o resultado para JWT_KEY no arquivo .env
 docker compose up --build
 ```
 
-Isso inicia um PostgreSQL isolado (`marealerta_go`) e a API na porta `8080`. Não conecta nem altera o banco do backend Java. Teste com `curl http://localhost:8080/health` e `curl http://localhost:8080/health/ready`; Swagger UI fica em `http://localhost:8080/swagger-ui/`. Para parar, use `Ctrl+C`; os dados locais persistem no volume `postgres_go_data`.
+O Compose inicia a API na porta `8080`, um PostgreSQL com banco `marealerta_go` e o serviço de migrations. O banco e o volume `postgres_go_data` são exclusivos do Go. As migrations V1–V26 são aplicadas ao banco vazio.
 
-O Compose aplica as migrations V1–V26 ao banco isolado, validando o caminho de banco vazio. Não conecta nem migra o banco Java existente.
+Confira a API em `http://localhost:8080/health` e `http://localhost:8080/health/ready`. Os arquivos enviados ficam em `./uploads`. Para parar os serviços, use `Ctrl+C`; o volume do PostgreSQL permanece.
 
-## Migrations
+O Compose configura `POSTGRES_*`, `JWT_*`, `CORS_ALLOWED_ORIGINS`, `ADMIN_*`, variáveis da IA, limites e diretório de uploads. Ele monta `DATABASE_URL` com o hostname Docker `postgres`. O backend Go não usa Evolution API nem suas variáveis. Os valores padrão do `.env.example` são para desenvolvimento local, não para produção.
 
-Arquivos em `db/migrations/` são cópias das migrations Java; os originais não foram modificados. Antes de rodar `golang-migrate`, é obrigatório:
+## Migrations e dados
 
-1. comparar os arquivos copiados com V1–V26 e testar a aplicação completa em banco descartável (Compose);
-2. inspecionar `flyway_schema_history` e o schema real de uma cópia do banco existente;
-3. definir explicitamente versão e checksum de baseline, sem reaplicar DDL;
-4. documentar backup e recuperação.
+Os arquivos em `db/migrations/` contêm as migrations V1–V26 usadas para criar o schema da aplicação. O Compose já foi validado aplicando-as a um banco Go vazio.
 
-**Não execute migrations em banco existente** até completar essa validação. `whatsmeow` deve possuir schema dedicado e lifecycle separado das migrations da aplicação.
+O ambiente pode começar com banco vazio. Se houver necessidade de reaproveitar uma base existente, primeiro compare o schema e o histórico de migrations, defina uma baseline compatível e teste backup e restauração. Não execute as migrations sobre uma base existente antes dessa verificação.
 
-## Geração sqlc
+O armazenamento do `whatsmeow` usa o schema PostgreSQL `whatsmeow`, separado das migrations da aplicação.
 
-`sqlc.yaml` marca o limite entre consultas SQL e acesso a dados. `db/query/health.sql` é apenas a consulta piloto; a geração do restante do código começa quando houver queries dos domínios migrados.
+## Consultas com sqlc
 
-O Swagger UI usa os assets distribuídos pelo CDN do Swagger UI. Para implantação sem acesso externo, hospede esses assets localmente antes de publicar a documentação.
+`sqlc.yaml` define a configuração de geração. `db/query/health.sql` é a consulta piloto; novas consultas podem ser adicionadas conforme os domínios forem organizados.
+
+Para publicar a documentação Swagger em um ambiente sem acesso externo, hospede localmente os assets que hoje são carregados pelo CDN.

@@ -34,7 +34,7 @@ func Load() (Config, error) {
 	}
 	jwtKey := os.Getenv("JWT_KEY")
 	if jwtKey == "" {
-		jwtKey = "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE="
+		return Config{}, errors.New("JWT_KEY is required; generate one with: openssl rand -base64 32")
 	}
 	return Config{
 		Address: address, DatabaseURL: databaseURL, JWTKey: jwtKey,

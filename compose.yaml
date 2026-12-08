@@ -2,11 +2,11 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: marealerta_go
-      POSTGRES_USER: marealerta
-      POSTGRES_PASSWORD: marealerta_local
+      POSTGRES_DB: ${POSTGRES_DB:-marealerta_go}
+      POSTGRES_USER: ${POSTGRES_USER:-marealerta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marealerta_local}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U marealerta -d marealerta_go"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -19,10 +19,20 @@ services:
       dockerfile: Dockerfile
     environment:
       HTTP_ADDR: :8080
-      DATABASE_URL: postgres://marealerta:marealerta_local@postgres:5432/marealerta_go?sslmode=disable
-      UPLOADS_DIR: /app/uploads/ocorrencias
+      DATABASE_URL: postgres://${POSTGRES_USER:-marealerta}:${POSTGRES_PASSWORD:-marealerta_local}@postgres:5432/${POSTGRES_DB:-marealerta_go}?sslmode=disable
+      JWT_KEY: "${JWT_KEY:?Set JWT_KEY in .env; generate one with: openssl rand -base64 32}"
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-9000000}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4321,http://127.0.0.1:4321,http://localhost:3000,http://localhost:5173}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      WHATSAPP_INSTANCIA: ${WHATSAPP_INSTANCIA:-marealerta_belem}
+      UPLOADS_DIR: ${UPLOADS_OCORRENCIAS_DIR:-/app/uploads/ocorrencias}
       IA_CHUVA_URL: ${IA_CHUVA_URL:-http://mare-alerta-weather-model:8000/v1/predict}
-      IA_CHUVA_API_KEY: ${IA_CHUVA_API_KEY:-}
+      IA_CHUVA_API_KEY: ${IA_CHUVA_API_KEY:-local-dev-key}
+      RATE_LIMIT_CAPACITY: ${RATE_LIMIT_CAPACITY:-180}
+      RATE_LIMIT_REFILL_TOKENS: ${RATE_LIMIT_REFILL_TOKENS:-180}
+      RATE_LIMIT_REFILL_DURATION_SECONDS: ${RATE_LIMIT_REFILL_DURATION_SECONDS:-60}
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,7 +52,7 @@ services:
       - "-path"
       - "/migrations"
       - "-database"
-      - "postgres://marealerta:marealerta_local@postgres:5432/marealerta_go?sslmode=disable"
+      - "postgres://${POSTGRES_USER:-marealerta}:${POSTGRES_PASSWORD:-marealerta_local}@postgres:5432/${POSTGRES_DB:-marealerta_go}?sslmode=disable"
       - "up"
     volumes:
       - ./db/migrations:/migrations:ro

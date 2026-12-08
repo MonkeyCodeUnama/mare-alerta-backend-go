@@ -1,0 +1,3845 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Maré Alerta API",
+    "version": "0.1.0",
+    "description": "Documentação dos endpoints e modelos da API Maré Alerta."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Painel",
+      "description": "Endpoint consolidado para carregamento rápido do painel operacional"
+    },
+    {
+      "name": "ItemCritico",
+      "description": "Endpoints de gerenciamento dos itens críticos do estabelecimento comercial"
+    },
+    {
+      "name": "Análise de Risco",
+      "description": "Endpoints para consulta de predição de alagamento via Machine Learning"
+    },
+    {
+      "name": "Ocorrencias",
+      "description": "Endpoints de ocorrências e fotos"
+    },
+    {
+      "name": "Telemetria",
+      "description": "Endpoints para monitoramento ambiental de marés e chuva em tempo real"
+    },
+    {
+      "name": "Estabelecimento",
+      "description": "Endpoints de gerenciamento e perfil do estabelecimento comercial"
+    },
+    {
+      "name": "Alertas",
+      "description": "Endpoints para gerenciamento de alertas e notificações via WhatsApp"
+    },
+    {
+      "name": "Checklist",
+      "description": "Endpoints de gerenciamento dos checklists de mitigação do estabelecimento"
+    },
+    {
+      "name": "Autenticação",
+      "description": "Endpoints de login, registro e renovação de tokens JWT"
+    }
+  ],
+  "paths": {
+    "/itens-criticos/{id}": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Buscar item crítico por ID",
+        "operationId": "buscarPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Atualizar um item crítico",
+        "operationId": "atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Deletar item crítico",
+        "operationId": "deletar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/itemcritico/{id}": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Buscar item crítico por ID",
+        "operationId": "buscarPorId_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Atualizar um item crítico",
+        "operationId": "atualizar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Deletar item crítico",
+        "operationId": "deletar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/estabelecimentos/{id}": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Buscar estabelecimento por ID",
+        "operationId": "buscarPorId_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Atualizar perfil do estabelecimento (Etapa 2 do cadastro)",
+        "operationId": "atualizar_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstabelecimentoAtualizacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/estabelecimento/{id}": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Buscar estabelecimento por ID",
+        "operationId": "buscarPorId_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Atualizar perfil do estabelecimento (Etapa 2 do cadastro)",
+        "operationId": "atualizar_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstabelecimentoAtualizacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/checklists/{id}": {
+      "get": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Buscar item de checklist por ID",
+        "operationId": "buscarPorId_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Atualizar item de checklist",
+        "operationId": "atualizar_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemChecklistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Deletar item de checklist",
+        "operationId": "deletar_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/telemetria/sincronizar": {
+      "post": {
+        "tags": [
+          "Telemetria"
+        ],
+        "summary": "Sincronizar dados meteorológicos da Open-Meteo manualmente",
+        "operationId": "sincronizar",
+        "responses": {
+          "200": {
+            "description": "Sincronização executada com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeituraTelemetriaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocorrencias": {
+      "get": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Listar ocorrências do usuário autenticado",
+        "operationId": "listarOcorrencias",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RASCUNHO",
+                "ENVIADA",
+                "EM_ANALISE",
+                "FINALIZADA"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OcorrenciaResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Registrar ocorrência do usuário",
+        "operationId": "registrarOcorrencia",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OcorrenciaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Ocorrência registrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcorrenciaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/ocorrencias/{ocorrenciaId}/fotos": {
+      "post": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Registrar foto da ocorrência do usuário",
+        "operationId": "registrarFoto",
+        "parameters": [
+          {
+            "name": "ocorrenciaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arquivo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "arquivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcorrenciaFotoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/itemcritico": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Listar itens críticos do estabelecimento",
+        "operationId": "listar",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemCriticoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Criar um item crítico para o estabelecimento",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/itens-criticos/registrar": {
+      "post": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Criar um item crítico para o estabelecimento",
+        "operationId": "registrar_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/itens-criticos": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Listar itens críticos do estabelecimento",
+        "operationId": "listar_1",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemCriticoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Criar um item crítico para o estabelecimento",
+        "operationId": "registrar_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/itemcritico/registrar": {
+      "post": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Criar um item crítico para o estabelecimento",
+        "operationId": "registrar_3",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCriticoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCriticoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists/registrar": {
+      "post": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Criar item de checklist para o estabelecimento",
+        "operationId": "registrar_4",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemChecklistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists": {
+      "get": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Listar itens de checklist do estabelecimento",
+        "operationId": "listar_2",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "statusChecklist",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDENTE",
+                "EM_ANDAMENTO",
+                "CONCLUIDO",
+                "NAO_APLICAVEL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemChecklistResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Criar item de checklist para o estabelecimento",
+        "operationId": "registrar_5",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemChecklistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists/gerar-padrao": {
+      "post": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Gerar itens de checklist padrão de acordo com o segmento do estabelecimento",
+        "operationId": "gerarPadrao",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemChecklistResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/registro": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Cadastrar novo estabelecimento e usuário gestor",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastrado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email ou CNPJ já em uso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Renovar Access Token a partir de um Refresh Token válido",
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Novo Access Token gerado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh Token inválido ou expirado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Realizar login e obter par de tokens (Access + Refresh)",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Autenticado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alertas": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Listar alertas",
+        "description": "Retorna histórico de alertas emitidos. Lojistas autenticados visualizam apenas os alertas do próprio estabelecimento.",
+        "operationId": "listar_3",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de alertas retornada com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertaResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Criar alerta",
+        "description": "Registra um alerta para um estabelecimento e despacha notificação via WhatsApp se houver telefone.",
+        "operationId": "criar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Alerta criado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/alertas/bairro": {
+      "post": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Disparar alertas por bairro",
+        "description": "Emite alerta para todos os estabelecimentos de um bairro e notifica via WhatsApp (Admin).",
+        "operationId": "dispararParaBairro",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertaBairroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Alertas do bairro disparados com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertaResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/test": {
+      "post": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "test",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/reconnect": {
+      "post": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "reconnect",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/disconnect": {
+      "post": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "disconnect",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/connect": {
+      "post": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "connect",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Alternar status do item de checklist (concluído/pendente)",
+        "operationId": "alternarStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists/{id}/concluir": {
+      "patch": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Marcar item de checklist como concluído",
+        "operationId": "marcarComoConcluido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/settings": {
+      "patch": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "settings",
+        "parameters": [
+          {
+            "name": "ativo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "enviarAlertasAutomaticos",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsappStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/telemetria/historico": {
+      "get": {
+        "tags": [
+          "Telemetria"
+        ],
+        "summary": "Obter histórico recente de leituras da estação",
+        "operationId": "obterHistorico",
+        "parameters": [
+          {
+            "name": "estacaoCodigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico retornado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeituraTelemetriaResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/telemetria/grafico": {
+      "get": {
+        "tags": [
+          "Telemetria"
+        ],
+        "summary": "Obter série temporal de 24 horas para o gráfico do painel",
+        "operationId": "obterPontosGrafico",
+        "responses": {
+          "200": {
+            "description": "Pontos do gráfico carregados com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TelemetriaPontoGraficoDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/telemetria/dashboard": {
+      "get": {
+        "tags": [
+          "Telemetria"
+        ],
+        "summary": "Obter dados do dashboard",
+        "description": "Retorna os dados consolidados das estações de leitura (temperatura, vento, chuva e nível do rio).",
+        "operationId": "obterDashboard",
+        "responses": {
+          "200": {
+            "description": "Dashboard carregado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetriaDashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risco/bairros": {
+      "get": {
+        "tags": [
+          "Análise de Risco"
+        ],
+        "summary": "Listar catálogo topográfico de bairros",
+        "description": "Retorna todos os bairros de Belém com coordenadas geográficas, cota crítica de transbordamento, bacia e vulnerabilidade.",
+        "operationId": "listarBairros",
+        "responses": {
+          "200": {
+            "description": "Catálogo de bairros retornado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BairroCatalogoDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risco/atual": {
+      "get": {
+        "tags": [
+          "Análise de Risco"
+        ],
+        "summary": "Obter risco atual",
+        "description": "Calcula o nível de risco de alagamento para a localidade informada ou para o bairro do estabelecimento autenticado.",
+        "operationId": "consultarRiscoAtual",
+        "parameters": [
+          {
+            "name": "localidade",
+            "in": "query",
+            "description": "Identificador da localidade ou bairro monitorado",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "JURUNAS"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Análise de risco calculada com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiscoResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro ao processar dados de telemetria ou comunicação com serviço ML",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiscoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/painel/resumo": {
+      "get": {
+        "tags": [
+          "Painel"
+        ],
+        "summary": "Obter resumo consolidado do painel",
+        "description": "Agrupa estabelecimento, risco atual do bairro, telemetria, resumo do checklist e último alerta em uma única chamada.",
+        "operationId": "obterResumo",
+        "parameters": [
+          {
+            "name": "localidade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumo do painel carregado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelResumoDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuário não autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainelResumoDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocorrencias/{ocorrenciaId}/fotos/{fotoId}": {
+      "get": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Baixar foto da ocorrência do usuário",
+        "operationId": "baixarFoto",
+        "parameters": [
+          {
+            "name": "ocorrenciaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "fotoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/ocorrencias/{id}": {
+      "get": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Buscar ocorrência por ID",
+        "operationId": "buscarPorId_5",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcorrenciaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/ocorrencias/protocolo/{protocolo}": {
+      "get": {
+        "tags": [
+          "Ocorrencias"
+        ],
+        "summary": "Buscar ocorrência por protocolo",
+        "operationId": "buscarPorProtocolo",
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcorrenciaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/itens-criticos/listar": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Listar itens críticos do estabelecimento",
+        "operationId": "listar_4",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemCriticoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/itemcritico/listar": {
+      "get": {
+        "tags": [
+          "ItemCritico"
+        ],
+        "summary": "Listar itens críticos do estabelecimento",
+        "operationId": "listar_5",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemCriticoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estabelecimentos/me": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Buscar perfil do estabelecimento do usuário autenticado",
+        "operationId": "buscarMeuEstabelecimento",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/estabelecimento/me": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Buscar perfil do estabelecimento do usuário autenticado",
+        "operationId": "buscarMeuEstabelecimento_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/estabelecimentos": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Listar todos os estabelecimentos ativos",
+        "operationId": "listar_6",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstabelecimentoResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/estabelecimento": {
+      "get": {
+        "tags": [
+          "Estabelecimento"
+        ],
+        "summary": "Listar todos os estabelecimentos ativos",
+        "operationId": "listar_7",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstabelecimentoResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/checklists/resumo": {
+      "get": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Obter resumo estatístico de progresso do checklist",
+        "operationId": "obterResumo_1",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistResumoDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checklists/listar": {
+      "get": {
+        "tags": [
+          "Checklist"
+        ],
+        "summary": "Listar itens de checklist do estabelecimento",
+        "operationId": "listar_8",
+        "parameters": [
+          {
+            "name": "estabelecimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estabelcimentoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "statusChecklist",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDENTE",
+                "EM_ANDAMENTO",
+                "CONCLUIDO",
+                "NAO_APLICAVEL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemChecklistResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verificar-email": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Verificar disponibilidade de e-mail antes de avançar no cadastro",
+        "operationId": "verificarEmail",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Obter dados do usuário autenticado",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstabelecimentoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alertas/{id}": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Obter detalhe do alerta",
+        "description": "Retorna informações detalhadas de um alerta pelo ID.",
+        "operationId": "verDetalhe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes do alerta retornados com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alertas/{id}/envios-whatsapp": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Listar envios de WhatsApp do alerta",
+        "description": "Retorna o status de rastreio e entrega do WhatsApp para o alerta.",
+        "operationId": "listarEnviosWhatsapp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico de despachos retornado com sucesso",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnvioAlertaWhatsapp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/status": {
+      "get": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsappStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/qr": {
+      "get": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "qr",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/history": {
+      "get": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "history",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WhatsappHistoricoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/envios": {
+      "get": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "envios",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WhatsappHistoricoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/whatsapp/configuracao": {
+      "get": {
+        "tags": [
+          "whatsapp-admin-controller"
+        ],
+        "operationId": "configuracao",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsappStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemCriticoRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "nome"
+        ]
+      },
+      "ItemCriticoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string"
+          },
+          "establishmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "EstabelecimentoAtualizacaoRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "responsavel": {
+            "type": "string"
+          },
+          "bairro": {
+            "type": "string",
+            "enum": [
+              "CAMPINA",
+              "CIDADE_VELHA",
+              "REDUTO",
+              "UMARIZAL",
+              "NAZARE",
+              "BATISTA_CAMPOS",
+              "JURUNAS",
+              "CONDOR",
+              "GUAMA",
+              "CREMACAO",
+              "MARCO",
+              "PEDREIRA",
+              "TELEGRAFO",
+              "SAO_BRAS",
+              "CANUDOS",
+              "FATIMA",
+              "SACRAMENTA",
+              "BARREIRO",
+              "MARAMBAIA",
+              "CASTANHEIRA",
+              "VAL_DE_CAES",
+              "SOUSA",
+              "MANGUEIRAO",
+              "COQUEIRO",
+              "PARQUE_VERDE",
+              "BENGUI",
+              "TENONE",
+              "ICOARACI",
+              "OUTEIRO",
+              "MOSQUEIRO"
+            ]
+          },
+          "logradouro": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "complemento": {
+            "type": "string"
+          },
+          "cep": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "uf": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "tipoNegocio": {
+            "type": "string",
+            "enum": [
+              "MERCADO",
+              "RESTAURANTE",
+              "LANCHONETE",
+              "PADARIA",
+              "FARMACIA",
+              "SALAO_BELEZA",
+              "OFICINA",
+              "ALIMENTACAO",
+              "BELEZA",
+              "VAREJO",
+              "OUTROS"
+            ]
+          },
+          "dias": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "horarioAbertura": {
+            "type": "string"
+          },
+          "horarioFechamento": {
+            "type": "string"
+          },
+          "itensCriticos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EstabelecimentoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "tipoNegocio": {
+            "type": "string",
+            "enum": [
+              "MERCADO",
+              "RESTAURANTE",
+              "LANCHONETE",
+              "PADARIA",
+              "FARMACIA",
+              "SALAO_BELEZA",
+              "OFICINA",
+              "ALIMENTACAO",
+              "BELEZA",
+              "VAREJO",
+              "OUTROS"
+            ]
+          },
+          "responsavel": {
+            "type": "string"
+          },
+          "bairro": {
+            "type": "string",
+            "enum": [
+              "CAMPINA",
+              "CIDADE_VELHA",
+              "REDUTO",
+              "UMARIZAL",
+              "NAZARE",
+              "BATISTA_CAMPOS",
+              "JURUNAS",
+              "CONDOR",
+              "GUAMA",
+              "CREMACAO",
+              "MARCO",
+              "PEDREIRA",
+              "TELEGRAFO",
+              "SAO_BRAS",
+              "CANUDOS",
+              "FATIMA",
+              "SACRAMENTA",
+              "BARREIRO",
+              "MARAMBAIA",
+              "CASTANHEIRA",
+              "VAL_DE_CAES",
+              "SOUSA",
+              "MANGUEIRAO",
+              "COQUEIRO",
+              "PARQUE_VERDE",
+              "BENGUI",
+              "TENONE",
+              "ICOARACI",
+              "OUTEIRO",
+              "MOSQUEIRO"
+            ]
+          },
+          "bairroDescricao": {
+            "type": "string"
+          },
+          "logradouro": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "complemento": {
+            "type": "string"
+          },
+          "cep": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "uf": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "dias": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "horarioAbertura": {
+            "type": "string"
+          },
+          "horarioFechamento": {
+            "type": "string"
+          },
+          "itensCriticos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "street": {
+            "type": "string"
+          },
+          "opening": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "closing": {
+            "type": "string"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
+          "criticalItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ItemChecklistRequest": {
+        "type": "object",
+        "properties": {
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "EM_ANDAMENTO",
+              "CONCLUIDO",
+              "NAO_APLICAVEL"
+            ]
+          },
+          "prioridade": {
+            "type": "string",
+            "enum": [
+              "ALTA",
+              "MEDIA",
+              "BAIXA"
+            ]
+          },
+          "ordem": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "estabelecimentoId",
+          "titulo"
+        ]
+      },
+      "ItemChecklistResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "EM_ANDAMENTO",
+              "CONCLUIDO",
+              "NAO_APLICAVEL"
+            ]
+          },
+          "prioridade": {
+            "type": "string",
+            "enum": [
+              "ALTA",
+              "MEDIA",
+              "BAIXA"
+            ]
+          },
+          "ordem": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LeituraTelemetriaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estacaoCodigo": {
+            "type": "string"
+          },
+          "estacaoNome": {
+            "type": "string"
+          },
+          "tipoRegistro": {
+            "type": "string",
+            "enum": [
+              "OBSERVADO",
+              "PREVISAO"
+            ]
+          },
+          "nivelMare": {
+            "type": "number"
+          },
+          "precipitacao": {
+            "type": "number"
+          },
+          "temperatura": {
+            "type": "number"
+          },
+          "ventoVelocidade": {
+            "type": "number"
+          },
+          "ventoDirecao": {
+            "type": "number"
+          },
+          "probabilidadeChuva": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dataHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OcorrenciaRequest": {
+        "type": "object",
+        "properties": {
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RASCUNHO",
+              "ENVIADA",
+              "EM_ANALISE",
+              "FINALIZADA"
+            ]
+          },
+          "nivelAlagamento": {
+            "type": "string",
+            "enum": [
+              "LEVE",
+              "MODERADO",
+              "GRAVE",
+              "CRITICO"
+            ]
+          },
+          "dataOcorrencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "horaInicio": {
+            "type": "string",
+            "format": "time-local"
+          },
+          "horaFim": {
+            "type": "string",
+            "format": "time-local"
+          },
+          "faixaLaminaAgua": {
+            "type": "string"
+          },
+          "categoriasDano": {
+            "type": "string"
+          },
+          "valorEstimadoPrejuizo": {
+            "type": "number"
+          },
+          "horasFechado": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamanhoEquipe": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "dataOcorrencia",
+          "horaInicio"
+        ]
+      },
+      "OcorrenciaFotoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nomeArquivo": {
+            "type": "string"
+          },
+          "urlFoto": {
+            "type": "string"
+          },
+          "tamanhoBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OcorrenciaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "protocolo": {
+            "type": "string"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estabelecimentoNome": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RASCUNHO",
+              "ENVIADA",
+              "EM_ANALISE",
+              "FINALIZADA"
+            ]
+          },
+          "nivelAlagamento": {
+            "type": "string",
+            "enum": [
+              "LEVE",
+              "MODERADO",
+              "GRAVE",
+              "CRITICO"
+            ]
+          },
+          "dataOcorrencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "horaInicio": {
+            "type": "string",
+            "format": "time-local"
+          },
+          "horaFim": {
+            "type": "string",
+            "format": "time-local"
+          },
+          "faixaLaminaAgua": {
+            "type": "string"
+          },
+          "categoriasDano": {
+            "type": "string"
+          },
+          "valorEstimadoPrejuizo": {
+            "type": "number"
+          },
+          "horasFechado": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamanhoEquipe": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OcorrenciaFotoResponse"
+            }
+          }
+        }
+      },
+      "EstabelecimentoRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documento": {
+            "type": "string"
+          },
+          "bairro": {
+            "type": "string",
+            "enum": [
+              "CAMPINA",
+              "CIDADE_VELHA",
+              "REDUTO",
+              "UMARIZAL",
+              "NAZARE",
+              "BATISTA_CAMPOS",
+              "JURUNAS",
+              "CONDOR",
+              "GUAMA",
+              "CREMACAO",
+              "MARCO",
+              "PEDREIRA",
+              "TELEGRAFO",
+              "SAO_BRAS",
+              "CANUDOS",
+              "FATIMA",
+              "SACRAMENTA",
+              "BARREIRO",
+              "MARAMBAIA",
+              "CASTANHEIRA",
+              "VAL_DE_CAES",
+              "SOUSA",
+              "MANGUEIRAO",
+              "COQUEIRO",
+              "PARQUE_VERDE",
+              "BENGUI",
+              "TENONE",
+              "ICOARACI",
+              "OUTEIRO",
+              "MOSQUEIRO"
+            ]
+          },
+          "responsavel": {
+            "type": "string"
+          },
+          "logradouro": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "complemento": {
+            "type": "string"
+          },
+          "cep": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "uf": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "tipoNegocio": {
+            "type": "string",
+            "enum": [
+              "MERCADO",
+              "RESTAURANTE",
+              "LANCHONETE",
+              "PADARIA",
+              "FARMACIA",
+              "SALAO_BELEZA",
+              "OFICINA",
+              "ALIMENTACAO",
+              "BELEZA",
+              "VAREJO",
+              "OUTROS"
+            ]
+          }
+        },
+        "required": [
+          "bairro",
+          "nome"
+        ]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 8
+          },
+          "estabelecimento": {
+            "$ref": "#/components/schemas/EstabelecimentoRequest"
+          }
+        },
+        "required": [
+          "email",
+          "estabelecimento",
+          "senha"
+        ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "expiraEm": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "senha": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ]
+      },
+      "AlertaRequest": {
+        "type": "object",
+        "properties": {
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nivelRisco": {
+            "type": "string",
+            "enum": [
+              "BAIXO",
+              "MEDIO",
+              "ALTO",
+              "CRITICO"
+            ]
+          },
+          "mensagem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tipoAlerta": {
+            "type": "string",
+            "enum": [
+              "ALAGAMENTO",
+              "MARE_ALTA",
+              "TEMPESTADE",
+              "INUNDACAO",
+              "PREVENTIVO"
+            ]
+          },
+          "origemAlerta": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL"
+            ]
+          }
+        },
+        "required": [
+          "mensagem",
+          "nivelRisco",
+          "tipoAlerta"
+        ]
+      },
+      "AlertaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estabelecimentoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estabelecimentoNome": {
+            "type": "string"
+          },
+          "nivelRisco": {
+            "type": "string",
+            "enum": [
+              "BAIXO",
+              "MEDIO",
+              "ALTO",
+              "CRITICO"
+            ]
+          },
+          "mensagem": {
+            "type": "string"
+          },
+          "tipoAlerta": {
+            "type": "string",
+            "enum": [
+              "ALAGAMENTO",
+              "MARE_ALTA",
+              "TEMPESTADE",
+              "INUNDACAO",
+              "PREVENTIVO"
+            ]
+          },
+          "origemAlerta": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL"
+            ]
+          },
+          "dataEnvio": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AlertaBairroRequest": {
+        "type": "object",
+        "properties": {
+          "bairro": {
+            "type": "string",
+            "enum": [
+              "CAMPINA",
+              "CIDADE_VELHA",
+              "REDUTO",
+              "UMARIZAL",
+              "NAZARE",
+              "BATISTA_CAMPOS",
+              "JURUNAS",
+              "CONDOR",
+              "GUAMA",
+              "CREMACAO",
+              "MARCO",
+              "PEDREIRA",
+              "TELEGRAFO",
+              "SAO_BRAS",
+              "CANUDOS",
+              "FATIMA",
+              "SACRAMENTA",
+              "BARREIRO",
+              "MARAMBAIA",
+              "CASTANHEIRA",
+              "VAL_DE_CAES",
+              "SOUSA",
+              "MANGUEIRAO",
+              "COQUEIRO",
+              "PARQUE_VERDE",
+              "BENGUI",
+              "TENONE",
+              "ICOARACI",
+              "OUTEIRO",
+              "MOSQUEIRO"
+            ]
+          },
+          "nivelRisco": {
+            "type": "string",
+            "enum": [
+              "BAIXO",
+              "MEDIO",
+              "ALTO",
+              "CRITICO"
+            ]
+          },
+          "mensagem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tipoAlerta": {
+            "type": "string",
+            "enum": [
+              "ALAGAMENTO",
+              "MARE_ALTA",
+              "TEMPESTADE",
+              "INUNDACAO",
+              "PREVENTIVO"
+            ]
+          },
+          "origemAlerta": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL"
+            ]
+          }
+        },
+        "required": [
+          "bairro",
+          "mensagem",
+          "nivelRisco",
+          "tipoAlerta"
+        ]
+      },
+      "WhatsappTestRequest": {
+        "type": "object",
+        "properties": {
+          "telefone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mensagem": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "mensagem",
+          "telefone"
+        ]
+      },
+      "WhatsappStatusResponse": {
+        "type": "object",
+        "properties": {
+          "instancia": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "foto": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "enviarAlertasAutomaticos": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetriaPontoGraficoDTO": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string"
+          },
+          "hour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dataHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "level": {
+            "type": "number"
+          },
+          "rain": {
+            "type": "number"
+          },
+          "temperature": {
+            "type": "number"
+          },
+          "wind": {
+            "type": "number"
+          },
+          "rainProbability": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tipoRegistro": {
+            "type": "string"
+          }
+        }
+      },
+      "TelemetriaDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "estacaoCodigo": {
+            "type": "string"
+          },
+          "estacaoNome": {
+            "type": "string"
+          },
+          "nivelAtual": {
+            "type": "number"
+          },
+          "nivelFormatado": {
+            "type": "string"
+          },
+          "tendencia": {
+            "type": "string"
+          },
+          "preamarHorario": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preamarHorarioFormatado": {
+            "type": "string"
+          },
+          "preamarNivelPrevisto": {
+            "type": "number"
+          },
+          "probabilidadeChuvaAtual": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chuvaAtual": {
+            "type": "number"
+          },
+          "chuvaFormatada": {
+            "type": "string"
+          },
+          "temperatura": {
+            "type": "number"
+          },
+          "temperaturaFormatada": {
+            "type": "string"
+          },
+          "ventoVelocidade": {
+            "type": "number"
+          },
+          "ventoFormatado": {
+            "type": "string"
+          },
+          "ventoDirecao": {
+            "type": "number"
+          },
+          "nivelRisco": {
+            "type": "string"
+          },
+          "dataHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unidadeNivel": {
+            "type": "string"
+          },
+          "unidadeChuva": {
+            "type": "string"
+          },
+          "unidadeTemperatura": {
+            "type": "string"
+          },
+          "unidadeVento": {
+            "type": "string"
+          },
+          "rain": {
+            "type": "number"
+          },
+          "wind": {
+            "type": "number"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "currentLevel": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          }
+        }
+      },
+      "BairroCatalogoDTO": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "cotaTransbordamentoMetros": {
+            "type": "number",
+            "format": "double"
+          },
+          "cotaFormatada": {
+            "type": "string"
+          },
+          "bacia": {
+            "type": "string"
+          },
+          "nivelVulnerabilidade": {
+            "type": "string"
+          }
+        }
+      },
+      "RiscoResponse": {
+        "type": "object",
+        "properties": {
+          "bairro": {
+            "type": "string"
+          },
+          "nivelRisco": {
+            "type": "string",
+            "enum": [
+              "BAIXO",
+              "MEDIO",
+              "ALTO",
+              "CRITICO"
+            ]
+          },
+          "probabilidadeChuva": {
+            "type": "number",
+            "format": "double"
+          },
+          "probabilidadePercentual": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "probabilidadeFormatada": {
+            "type": "string"
+          },
+          "nivelMarePrevistoMetros": {
+            "type": "number"
+          },
+          "cotaFormatada": {
+            "type": "string"
+          },
+          "cotaTransbordamentoMetros": {
+            "type": "number",
+            "format": "double"
+          },
+          "statusCota": {
+            "type": "string"
+          },
+          "descricaoCenario": {
+            "type": "string"
+          },
+          "horarioPicoPrevisto": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "alertaEmitido": {
+            "type": "boolean"
+          },
+          "nivelMareAtualMetros": {
+            "type": "number"
+          },
+          "vaiAlagar": {
+            "type": "boolean"
+          },
+          "riscoAlagamentoSimples": {
+            "type": "string"
+          },
+          "vaiChover": {
+            "type": "boolean"
+          },
+          "intensidadeChuvaPrevista": {
+            "type": "string"
+          },
+          "horarioChuvaInicio": {
+            "type": "string"
+          },
+          "horarioChuvaFim": {
+            "type": "string"
+          },
+          "chuvaComMareAlta": {
+            "type": "boolean"
+          },
+          "janelaCriticaInicio": {
+            "type": "string"
+          },
+          "janelaCriticaFim": {
+            "type": "string"
+          },
+          "mensagemCurta": {
+            "type": "string"
+          },
+          "rainProbability": {
+            "type": "number",
+            "format": "double"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "scenarioDescription": {
+            "type": "string"
+          }
+        }
+      },
+      "ChecklistResumoDTO": {
+        "type": "object",
+        "properties": {
+          "totalItens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "concluidos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pendentes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "percentualConcluido": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progressoFormatado": {
+            "type": "string"
+          },
+          "prontoParaInundacao": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PainelResumoDTO": {
+        "type": "object",
+        "properties": {
+          "estabelecimento": {
+            "$ref": "#/components/schemas/EstabelecimentoResponse"
+          },
+          "risco": {
+            "$ref": "#/components/schemas/RiscoResponse"
+          },
+          "telemetriaDashboard": {
+            "$ref": "#/components/schemas/TelemetriaDashboardResponse"
+          },
+          "checklistResumo": {
+            "$ref": "#/components/schemas/ChecklistResumoDTO"
+          },
+          "ultimoAlerta": {
+            "$ref": "#/components/schemas/AlertaResponse"
+          }
+        }
+      },
+      "Alerta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nivelRisco": {
+            "type": "string",
+            "enum": [
+              "BAIXO",
+              "MEDIO",
+              "ALTO",
+              "CRITICO"
+            ]
+          },
+          "mensagem": {
+            "type": "string"
+          },
+          "tipoAlerta": {
+            "type": "string",
+            "enum": [
+              "ALAGAMENTO",
+              "MARE_ALTA",
+              "TEMPESTADE",
+              "INUNDACAO",
+              "PREVENTIVO"
+            ]
+          },
+          "origemAlerta": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL"
+            ]
+          },
+          "dataEnvio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estabelecimento": {
+            "$ref": "#/components/schemas/Estabelecimento"
+          }
+        }
+      },
+      "EnvioAlertaWhatsapp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "alerta": {
+            "$ref": "#/components/schemas/Alerta"
+          },
+          "estabelecimento": {
+            "$ref": "#/components/schemas/Estabelecimento"
+          },
+          "telefoneDestinatario": {
+            "type": "string"
+          },
+          "statusEnvio": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "PROCESSANDO",
+              "ENVIADO",
+              "FALHA"
+            ]
+          },
+          "whatsappMessageId": {
+            "type": "string"
+          },
+          "tentativas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "erroMensagem": {
+            "type": "string"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "enviadoEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Estabelecimento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "tipoNegocio": {
+            "type": "string",
+            "enum": [
+              "MERCADO",
+              "RESTAURANTE",
+              "LANCHONETE",
+              "PADARIA",
+              "FARMACIA",
+              "SALAO_BELEZA",
+              "OFICINA",
+              "ALIMENTACAO",
+              "BELEZA",
+              "VAREJO",
+              "OUTROS"
+            ]
+          },
+          "responsavel": {
+            "type": "string"
+          },
+          "bairro": {
+            "type": "string",
+            "enum": [
+              "CAMPINA",
+              "CIDADE_VELHA",
+              "REDUTO",
+              "UMARIZAL",
+              "NAZARE",
+              "BATISTA_CAMPOS",
+              "JURUNAS",
+              "CONDOR",
+              "GUAMA",
+              "CREMACAO",
+              "MARCO",
+              "PEDREIRA",
+              "TELEGRAFO",
+              "SAO_BRAS",
+              "CANUDOS",
+              "FATIMA",
+              "SACRAMENTA",
+              "BARREIRO",
+              "MARAMBAIA",
+              "CASTANHEIRA",
+              "VAL_DE_CAES",
+              "SOUSA",
+              "MANGUEIRAO",
+              "COQUEIRO",
+              "PARQUE_VERDE",
+              "BENGUI",
+              "TENONE",
+              "ICOARACI",
+              "OUTEIRO",
+              "MOSQUEIRO"
+            ]
+          },
+          "logradouro": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "complemento": {
+            "type": "string"
+          },
+          "cep": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "uf": {
+            "type": "string"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WhatsappHistoricoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "telefone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "erro": {
+            "type": "string"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "enviadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estabelecimentoNome": {
+            "type": "string"
+          },
+          "responsavel": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

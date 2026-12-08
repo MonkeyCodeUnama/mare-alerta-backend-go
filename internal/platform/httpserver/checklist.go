@@ -297,7 +297,7 @@ func (s *Server) generateChecklist(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) listChecklistCreated(w http.ResponseWriter, r *http.Request) {
-	// Generate endpoint is a create operation; return the created/current items as Java does.
+	// A geração cria os itens que faltam e retorna a lista atual, como no Java.
 	user, _ := r.Context().Value(userContextKey{}).(auth.User)
 	id := queryInt64(r, "estabelecimentoId", user.EstabelecimentoID)
 	rows, err := s.db.Query(r.Context(), `SELECT id,estabelecimento_id,titulo,descricao,categoria,status,prioridade,ordem,created_at,updated_at FROM itens_checklist WHERE estabelecimento_id=$1 ORDER BY ordem,id`, id)

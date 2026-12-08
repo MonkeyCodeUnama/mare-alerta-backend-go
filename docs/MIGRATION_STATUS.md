@@ -1,53 +1,60 @@
-# Auditoria inicial e status da migração
+# Estado da implementação Go
 
-Este documento registra o que foi confirmado no código Java e o que ainda precisa ser medido/verificado. Não representa aceite de equivalência.
+Este documento registra o que foi observado ao comparar o backend Go com o contrato Java. Os resultados locais não equivalem a um aceite de compatibilidade em produção.
 
-## Contrato e segurança observados
+## Contrato Java observado
 
-- API REST JSON, porta `8080`; JWT Bearer stateless.
-- `GET /`, `/swagger-ui/**`, `/v3/api-docs/**`, `/auth/**`, `/telemetria/**`, `/risco/**`, `/uploads/**` são públicos; `GET /alertas/**` também. `POST /alertas/**` é ADMIN.
-- `/admin/whatsapp/**` requer ADMIN; `/painel/**` autenticado; demais rotas autenticadas.
-- CORS configurável por `CORS_ALLOWED_ORIGINS`; rate limit configurável (padrão 180 tokens/60s).
-- Erros possuem `timestamp`, `status`, `error`, `message`, `path`. Erros de autenticação na cadeia de segurança respondem 401.
-- Upload de fotos em `POST /ocorrencias/{ocorrenciaId}/fotos`, arquivos servidos sob `/uploads/**`.
-- PostgreSQL 16, migrations Flyway V1–V26; schemas `public` (aplicação) e `evolution` (Evolution).
-- Integrações encontradas no Java: Open-Meteo, serviço de previsão de chuva/IA e Evolution API. O Go agora usa `whatsmeow` com armazenamento isolado no schema PostgreSQL `whatsmeow`; isso não foi validado com pareamento real.
+- API REST em JSON, na porta `8080`, com autenticação JWT Bearer.
+- As rotas públicas incluem `GET /`, `/swagger-ui/**`, `/v3/api-docs/**`, `/auth/**`, `/telemetria/**`, `/risco/**` e `/uploads/**`. `GET /alertas/**` também é público; `POST /alertas/**` exige ADMIN.
+- `/admin/whatsapp/**` exige ADMIN. `/painel/**` e as demais rotas exigem autenticação.
+- CORS é configurado por `CORS_ALLOWED_ORIGINS`. O rate limit padrão é 180 tokens por 60 segundos.
+- Erros incluem `timestamp`, `status`, `error`, `message` e `path`. Falhas de autenticação retornam 401.
+- Fotos são enviadas por `POST /ocorrencias/{ocorrenciaId}/fotos` e servidas em `/uploads/**`.
+- O banco usa PostgreSQL 16 e Flyway V1–V26. O Java também mantém o schema `evolution`.
+- As integrações do Java incluem Open-Meteo, o serviço de previsão de chuva/IA e Evolution API. O Go usa `whatsmeow` com armazenamento no schema `whatsmeow`; o pareamento real ainda não foi testado.
 
-## Mapa inicial de rotas
+## Rotas observadas no Java
 
-| Domínio | Rotas observadas no backend Java |
+| Domínio | Rotas |
 |---|---|
 | Auth | `POST /auth/login`, `/registro`, `/refresh`; `GET /auth/verificar-email`, `/me` |
 | Estabelecimento | `/estabelecimento` e alias `/estabelecimentos`; `/me`, `/{id}` |
 | Checklist | `/checklists`, `/listar`, `/registrar`, `/resumo`, `/{id}`, `/{id}/toggle`, `/{id}/concluir`, `/gerar-padrao` |
 | Itens críticos | `/itemcritico` e alias `/itens-criticos`; `/listar`, `/registrar`, `/{id}` |
 | Telemetria | `/telemetria/dashboard`, `/grafico`, `/sincronizar`, `/historico` |
-| Risco/Painel | `/risco/atual`, `/risco/bairros`, `/painel/resumo` |
+| Risco e painel | `/risco/atual`, `/risco/bairros`, `/painel/resumo` |
 | Ocorrências | `/ocorrencias`, `/{id}`, `/protocolo/{protocolo}`, `/{id}/fotos`, `/{id}/fotos/{fotoId}` |
 | Alertas | `/alertas`, `/bairro`, `/{id}`, `/{id}/envios-whatsapp` |
 | WhatsApp admin | `/admin/whatsapp/{status,qr,configuracao,history,envios,connect,reconnect,disconnect,test,settings}` |
 
-Este mapa é extraído dos controllers e filtros atuais; deve ser ampliado com DTOs, códigos de status, validações e testes de contrato ao migrar cada módulo. OpenAPI completo atual é servido pelo Springdoc, mas não está versionado como contrato estático.
+O arquivo OpenAPI do Go registra os 53 caminhos e métodos, com tags, resumos, parâmetros, respostas e modelos de dados.
 
-## Estado da implementação Go
+## Implementação Go e verificações
 
-- Handlers presentes: health, autenticação, estabelecimento, checklist, itens críticos, telemetria, risco, painel, alertas, ocorrências/upload e WhatsApp admin.
-- Autorização JWT valida o usuário contra PostgreSQL e separa `ACCESS`/`REFRESH`; BCrypt é usado para compatibilidade com hashes Java.
-- Rate limit em memória está implementado; não equivale a um limitador distribuído em múltiplas réplicas.
-- Presença de handlers não significa equivalência confirmada. Cadastro Go cria os templates de checklist por segmento na mesma transação, e `/ocorrencias` aplica data/hora/status padrão quando omitidos; ambos passaram por validação local pontual. Risco/IA também foi comparado em uma execução. IDs inexistentes de checklist e negação de acesso ADMIN foram alinhados aos status Java observados. O dashboard agora expõe os aliases Java; as rotas OpenAPI `/v3/api-docs` e `/openapi.yaml` listam os 53 caminhos do contrato Java, embora os esquemas DTO e respostas específicas do inventário Go ainda sejam genéricos. Ainda é necessário ampliar os testes de contrato para DTOs, validações, semântica/status HTTP e permissões contra Java.
-- `whatsmeow`, uploads locais e envio de alertas precisam de teste de integração. O pareamento requer dispositivo WhatsApp. O OpenAPI ainda não documenta todos os endpoints/DTOs implementados.
-- Não há testes de contrato automatizados contra fixtures/saídas Java; os testes Go atuais são insuficientes para aceite de migração.
+Há handlers para health, autenticação, estabelecimentos, checklist, itens críticos, telemetria, risco, painel, alertas, ocorrências com upload e administração do WhatsApp. A autenticação confere o usuário no PostgreSQL, separa tokens `ACCESS` e `REFRESH` e usa BCrypt para aceitar hashes do Java.
 
-## Frontend e rollout
+O rate limit é mantido em memória. Com várias réplicas, cada processo controla seus próprios limites.
 
-- O frontend estático incorpora `PUBLIC_API_BASE_URL` durante o build. `http://localhost:8080` é válido apenas para um navegador na mesma máquina da API.
-- O domínio público atualmente usado (`ma-api.andr3dav1d.dev`) está associado ao app Java no Coolify. Não foi identificado app Go/domínio público; portanto, não trocar o frontend de produção para Go até provisionar uma URL pública própria, TLS e CORS, testar os fluxos principais e definir rollback para a API Java.
-- O gráfico Go usa a janela de 24 horas na hora local de Belém, como Java, e serializa `dataHora` sem sufixo de fuso. No ambiente comparado, ambos retornaram 13 previsões; as leituras observadas diferem (Java 3, Go 2) porque os bancos/sincronizações são independentes.
+Comparações locais pontuais confirmaram:
 
-## Linha de base e aceite
+- Cadastro cria os itens padrão de checklist por segmento; gerar os mesmos itens novamente não duplica registros.
+- `POST /ocorrencias {}` retorna `201` com status `RASCUNHO` nos dois backends.
+- IDs inexistentes de checklist retornam `400` nos casos testados. Falhas de autorização ADMIN também coincidiram nos endpoints testados.
+- O dashboard Go inclui os aliases encontrados na resposta Java.
+- O gráfico usa uma janela de 24 horas no horário local de Belém e serializa `dataHora` sem sufixo de fuso. Na comparação, os dois lados retornaram 13 previsões. As leituras observadas foram diferentes porque os bancos e as sincronizações são independentes.
 
-Não foi possível estabelecer métricas de memória, CPU, latência ou taxa de erro. A readiness e a compilação local não comprovam equivalência funcional. Antes da comparação, registrar imagem/configuração Java, limites do container, estado em repouso e carga representativa. Repetir no Go com mesma máquina, banco e carga. Critérios quantitativos devem ser aprovados pelo responsável antes da troca de tráfego.
+Essas verificações não cobrem todos os DTOs, validações, status HTTP ou permissões. Os testes atuais são principalmente testes Go, não uma suíte automatizada de contrato contra o Java. Uploads e envio de alertas precisam de testes de integração. O pareamento WhatsApp exige um dispositivo e não foi realizado.
 
-## Migrations e dados
+## Execução no servidor
 
-As 26 migrations foram copiadas sem edição para `db/migrations/` com sufixo `.up.sql`; os arquivos foram comparados byte a byte com V1–V26. O Compose aplicou com sucesso o histórico completo no banco local isolado. Não há confirmação do histórico Flyway nem acesso a uma cópia do banco existente para testar a baseline. Banco existente é bloqueio explícito para rollout até haver comparação de schema/checksum e plano de recuperação.
+O frontend usa `PUBLIC_API_BASE_URL` no momento do build. `localhost` só funciona quando o navegador e a API estão na mesma máquina.
+
+O domínio público usado anteriormente, `ma-api.andr3dav1d.dev`, estava associado ao app Java. Para servir a API Go, configure um endereço público, TLS e CORS para o domínio do frontend. O plano atual é remover os projetos anteriores e iniciar o Go sem importar os dados Java; portanto, não há migração de dados Java prevista.
+
+Antes de abrir o serviço aos usuários, valide os fluxos usados no ambiente do servidor e confira a configuração de banco, uploads, serviço de IA e segredos. O Swagger UI depende de assets servidos por CDN; hospede-os localmente se o servidor não tiver acesso externo.
+
+## Banco de dados
+
+As migrations V1–V26 foram copiadas para `db/migrations/` e comparadas byte a byte com os arquivos Java. O Compose aplicou o histórico completo a um banco Go vazio. Não foi verificada uma baseline sobre o banco Java existente; essa operação não faz parte do plano atual.
+
+O schema `whatsmeow` tem ciclo de vida separado das migrations da aplicação.

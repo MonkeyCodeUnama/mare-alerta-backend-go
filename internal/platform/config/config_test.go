@@ -9,8 +9,17 @@ func TestLoadRequiresDatabaseURL(t *testing.T) {
 	}
 }
 
+func TestLoadRequiresJWTKey(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://user:pass@localhost/db")
+	t.Setenv("JWT_KEY", "")
+	if _, err := Load(); err == nil {
+		t.Fatal("Load() error = nil, want required JWT_KEY error")
+	}
+}
+
 func TestLoadDefaultsAddress(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://user:pass@localhost/db")
+	t.Setenv("JWT_KEY", "test-secret")
 	t.Setenv("HTTP_ADDR", "")
 	cfg, err := Load()
 	if err != nil {
